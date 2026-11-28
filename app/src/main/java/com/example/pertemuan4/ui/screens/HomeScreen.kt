@@ -1,9 +1,10 @@
-package ih.pam.tobearsitekturpapb.ui.screens
+package com.example.pertemuan4.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,43 +31,24 @@ fun HomeScreen(
     onSearchQueryChange: (String) -> Unit,
     onRetry: () -> Unit,
     onRefresh: () -> Unit,
+    onFavorite: () -> Unit
 ) {
-    Scaffold { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 16.dp, vertical = 12.dp)
-        ) {
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-
+    Scaffold() { paddingValues ->
+        Column(modifier = Modifier.padding(paddingValues)) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceEvenly) {
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = onSearchQueryChange,
                     label = { Text("Cari profil") },
-                    modifier = Modifier.weight(1f),
-                    singleLine = true
+//                    modifier = Modifier.fillMaxWidth()
                 )
-
-                Button(
-                    onClick = onRefresh,
-                    enabled = !uiState.isLoading
-                ) {
-                    Text("Refresh")
-                }
+                Button(onRefresh) { Text("Refresh") }
             }
-
+            Spacer(modifier = Modifier.padding(8.dp))
+            Button(onClick = onFavorite) { Text("Favorite") }
             when {
                 uiState.isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
                 }
@@ -79,32 +61,19 @@ fun HomeScreen(
                         verticalArrangement = Arrangement.Center
                     ) {
                         Text(uiState.errorMsg)
-
-                        Button(onClick = onRetry) {
-                            Text("Coba Lagi")
-                        }
+                        Button(onClick = onRetry) { Text("Coba Lagi") }
                     }
                 }
-
                 uiState.isEmpty -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text("Data Kosong")
                     }
                 }
 
                 else -> {
-                    LazyColumn(
-                        modifier = Modifier.fillMaxSize()
-                    ) {
+                    LazyColumn {
                         items(uiState.students) { student ->
-                            TextButton(
-                                onClick = {
-                                    onStudentClick(student.id)
-                                }
-                            ) {
+                            TextButton(onClick = { onStudentClick(student.id) }) {
                                 Text("${student.id} - ${student.name}")
                             }
                         }

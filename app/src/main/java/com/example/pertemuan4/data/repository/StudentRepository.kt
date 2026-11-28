@@ -1,8 +1,8 @@
 package com.example.pertemuan4.data.repository
 
 import com.example.pertemuan4.data.model.Student
-import ih.pam.tobearsitekturpapb.data.remote.datasource.StudentRemoteDataSource
-import ih.pam.tobearsitekturpapb.data.remote.dto.toStudent
+import com.example.pertemuan4.data.remote.datasource.StudentRemoteDataSource
+import com.example.pertemuan4.data.remote.dto.toStudent
 
 interface StudentRepository {
     suspend fun getStudentById(id: Int): Student

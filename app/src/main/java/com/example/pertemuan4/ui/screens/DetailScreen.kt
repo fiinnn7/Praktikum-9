@@ -1,10 +1,11 @@
-package ih.pam.tobearsitekturpapb.ui.screens
+package com.example.pertemuan4.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -18,7 +19,8 @@ import com.example.pertemuan4.ui.detail.DetailUiState
 @Composable
 fun DetailScreen(
     uiState: DetailUiState,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    toggleFavorite: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -43,6 +45,17 @@ fun DetailScreen(
                     Text("University: ${data.university}")
                 }
             }
+        }
+        Button(
+            onClick = toggleFavorite
+        ) {
+            Text(
+                if (uiState.isFavorite)
+                    "Hapus dari Favorit"
+                else
+                    "Simpan ke Favorit"
+
+            )
         }
         Button(onClick = onBack) {
             Text("Kembali")

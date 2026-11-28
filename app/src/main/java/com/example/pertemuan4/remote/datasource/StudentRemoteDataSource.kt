@@ -1,11 +1,7 @@
-package ih.pam.tobearsitekturpapb.data.remote.datasource
+package com.example.pertemuan4.data.remote.datasource
 
-import ih.pam.tobearsitekturpapb.data.remote.api.StudentApiService
-import ih.pam.tobearsitekturpapb.data.remote.dto.UserDto
-import ih.pam.tobearsitekturpapb.data.remote.dto.UserResponse
-import okhttp3.Callback
-import retrofit2.Call
-import retrofit2.Response
+import com.example.pertemuan4.data.remote.api.StudentApiService
+import com.example.pertemuan4.data.remote.dto.UserDto
 
 class StudentRemoteDataSource(private val api: StudentApiService) {
     suspend fun getStudents(): List<UserDto> =

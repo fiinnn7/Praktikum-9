@@ -1,4 +1,4 @@
-package ih.pam.tobearsitekturpapb.data.remote.dto
+package com.example.pertemuan4.data.remote.dto
 
 data class UserResponse(
     val users: List<UserDto>,

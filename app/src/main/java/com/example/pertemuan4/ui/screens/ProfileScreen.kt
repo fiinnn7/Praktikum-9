@@ -1,4 +1,4 @@
-package ih.pam.tobearsitekturpapb.ui.screens
+package com.example.pertemuan4.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

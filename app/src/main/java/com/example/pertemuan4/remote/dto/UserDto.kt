@@ -1,4 +1,4 @@
-package ih.pam.tobearsitekturpapb.data.remote.dto
+package com.example.pertemuan4.data.remote.dto
 
 import com.example.pertemuan4.data.model.Student
 

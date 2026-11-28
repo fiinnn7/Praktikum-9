@@ -1,6 +1,6 @@
-package ih.pam.tobearsitekturpapb.data.remote
+package com.example.pertemuan4.data.remote
 
-import ih.pam.tobearsitekturpapb.data.remote.api.StudentApiService
+import com.example.pertemuan4.data.remote.api.StudentApiService
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 

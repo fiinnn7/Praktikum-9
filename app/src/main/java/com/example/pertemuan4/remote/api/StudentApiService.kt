@@ -1,7 +1,7 @@
-package ih.pam.tobearsitekturpapb.data.remote.api
+package com.example.pertemuan4.data.remote.api
 
-import ih.pam.tobearsitekturpapb.data.remote.dto.UserDto
-import ih.pam.tobearsitekturpapb.data.remote.dto.UserResponse
+import com.example.pertemuan4.data.remote.dto.UserDto
+import com.example.pertemuan4.data.remote.dto.UserResponse
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
