@@ -1,20 +1,27 @@
 package com.example.pertemuan4.data.repository
 
 import com.example.pertemuan4.data.model.Student
-import com.example.pertemuan4.data.source.StudentLocalDataSource
+import ih.pam.tobearsitekturpapb.data.remote.datasource.StudentRemoteDataSource
+import ih.pam.tobearsitekturpapb.data.remote.dto.toStudent
 
 interface StudentRepository {
-    fun getStudents(): List<Student>
-    fun getStudentById(id: Int): Student?
+    suspend fun getStudentById(id: Int): Student
+    suspend fun getStudents(): List<Student>
+    suspend fun searchStudents(query: String): List<Student>
 }
 
 class DefaultStudentRepository(
-    private val dataSource: StudentLocalDataSource
+    private val remoteDataSource: StudentRemoteDataSource,
 ) : StudentRepository {
-    override fun getStudents(): List<Student> {
-        return dataSource.getStudents()
+    override suspend fun getStudentById(id: Int): Student {
+        return remoteDataSource.getStudent(id).toStudent()
     }
-    override fun getStudentById(id: Int): Student? {
-        return dataSource.getStudentById(id)
+
+    override suspend fun getStudents(): List<Student> {
+        return remoteDataSource.getStudents().map { it.toStudent() }
+    }
+
+    override suspend fun searchStudents(query: String): List<Student> {
+        return remoteDataSource.searchStudents(query).map { it.toStudent() }
     }
 }

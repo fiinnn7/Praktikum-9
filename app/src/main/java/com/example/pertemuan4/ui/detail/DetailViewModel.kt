@@ -1,36 +1,42 @@
 package com.example.pertemuan4.ui.detail
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import com.example.pertemuan4.data.repository.StudentRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
-class DetailViewModel(private val repository: StudentRepository): ViewModel() {
-    var uiState by mutableStateOf(DetailUiState())
-        private set
+class DetailViewModel(private val repository: StudentRepository) : ViewModel() {
+    private val _uiState = MutableStateFlow(DetailUiState())
+    val uiState: StateFlow<DetailUiState> = _uiState.asStateFlow()
 
     fun loadStudent(id: Int) {
-        val studentRep = repository.getStudentById(id)
 
-        uiState = if (studentRep != null) {
-            DetailUiState(student = studentRep)
-        } else {
-            DetailUiState(
-                errorMsg = "Data mahasiswa dengan ID $id tidak tersedia pada daftar mahasiswa."
-            )
-        }
-    }
-    companion object {
-        fun factory(repository: StudentRepository): ViewModelProvider.Factory = object : ViewModelProvider.Factory{
-            @Suppress("UNCHECKED_CAST")
-            override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return DetailViewModel(repository) as T
+        viewModelScope.launch {
+            _uiState.value = DetailUiState(isLoading = true)
+            try {
+                val student = repository.getStudentById(id)
+                _uiState.value = DetailUiState(student = student)
+            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.value = DetailUiState(errorMsg = e.message ?: "Gagal mengambil data")
             }
         }
+    }
 
+    companion object {
+        fun factory(repository: StudentRepository): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                    return DetailViewModel(repository) as T
+                }
+
+            }
     }
 }
-
-

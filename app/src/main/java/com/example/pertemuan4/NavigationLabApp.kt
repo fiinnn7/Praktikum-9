@@ -2,7 +2,9 @@ package com.example.pertemuan4
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -10,18 +12,25 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.pertemuan4.data.repository.DefaultStudentRepository
-import com.example.pertemuan4.data.source.StudentLocalDataSource
 import com.example.pertemuan4.ui.detail.DetailViewModel
 import com.example.pertemuan4.ui.home.HomeViewModel
 import com.example.pertemuan4.ui.screens.AboutScreen
-import com.example.pertemuan4.ui.screens.DetailScreen
-import com.example.pertemuan4.ui.screens.HomeScreen
-import com.example.pertemuan4.ui.screens.ProfileScreen
+import ih.pam.tobearsitekturpapb.data.remote.RetrofitClient
+import ih.pam.tobearsitekturpapb.data.remote.datasource.StudentRemoteDataSource
+import ih.pam.tobearsitekturpapb.ui.screens.DetailScreen
+import ih.pam.tobearsitekturpapb.ui.screens.HomeScreen
+import ih.pam.tobearsitekturpapb.ui.screens.ProfileScreen
 
 @Composable
 fun NavigationLabApp() {
-    val dataSource = remember { StudentLocalDataSource() }
-    val repository = remember { DefaultStudentRepository(dataSource) }
+
+    val remoteDataSource = remember {
+        StudentRemoteDataSource(RetrofitClient.apiService)
+    }
+
+    val repository = remember {
+        DefaultStudentRepository(remoteDataSource)
+    }
 
     val navController = rememberNavController()
 
@@ -29,29 +38,37 @@ fun NavigationLabApp() {
         navController = navController,
         startDestination = Routes.HOME
     ) {
+
+        // HOME SCREEN
         composable(Routes.HOME) {
-            val homeViewModel: HomeViewModel = viewModel(
+
+            val homeVM: HomeViewModel = viewModel(
                 factory = HomeViewModel.factory(repository)
             )
 
-            LaunchedEffect(Unit) {
-                homeViewModel.loadStudents()
-            }
+            val homeUiState by homeVM.uiState
+                .collectAsStateWithLifecycle()
+
+            val searchQuery by homeVM.searchQuery
+                .collectAsStateWithLifecycle()
 
             HomeScreen(
-                uiState = homeViewModel.uiState,
-                onOpenDetail = { studentId ->
-                    navController.navigate(Routes.detail(studentId))
+                uiState = homeUiState,
+                searchQuery = searchQuery,
+
+                onSearchQueryChange = homeVM::onSearchQueryChange,
+
+                onStudentClick = { id ->
+                    navController.navigate(Routes.detail(id))
                 },
-                onOpenProfile = {
-                    navController.navigate(Routes.PROFILE)
-                },
-                onOpenAbout = {
-                    navController.navigate(Routes.ABOUT)
-                }
+
+                onRetry = homeVM::retry,
+
+                onRefresh = homeVM::refresh
             )
         }
 
+        // DETAIL SCREEN
         composable(
             route = Routes.DETAIL,
             arguments = listOf(
@@ -60,28 +77,30 @@ fun NavigationLabApp() {
                 }
             )
         ) { backStackEntry ->
-            val studentId =
-                backStackEntry.arguments?.getInt("studentId") ?: -1
 
-            val viewModel: DetailViewModel = viewModel(
+            val studentId =
+                backStackEntry.arguments?.getInt("studentId") ?: 0
+
+            val detailVM: DetailViewModel = viewModel(
                 factory = DetailViewModel.factory(repository)
             )
+
+            val detailUiState by detailVM.uiState
+                .collectAsStateWithLifecycle()
+
             LaunchedEffect(studentId) {
-                viewModel.loadStudent(studentId)
+                detailVM.loadStudent(studentId)
             }
 
             DetailScreen(
-                studentId = studentId,
-                uiState = viewModel.uiState,
                 onBack = {
                     navController.popBackStack()
                 },
-                onOpenProfile = {
-                    navController.navigate(Routes.PROFILE)
-                }
+                uiState = detailUiState
             )
         }
 
+        // PROFILE SCREEN
         composable(Routes.PROFILE) {
             ProfileScreen(
                 onBack = {
@@ -90,6 +109,7 @@ fun NavigationLabApp() {
             )
         }
 
+        // ABOUT SCREEN
         composable(Routes.ABOUT) {
             AboutScreen(
                 onBack = {
